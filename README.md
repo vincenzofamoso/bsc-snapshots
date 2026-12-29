@@ -7,21 +7,21 @@ Usage: [usage/legacyfullnode_usage.md](./usage/legacyfullnode_usage.md)
 
 > Currently, snapshots are provided as block history data divided by year. Each list includes world states, historical block files, URL, MD5, file size. Users can use the provided tools to quickly download.
 
-> The Pruned Snapshot is better for internal/private nodes, it only keeps the latest 9w historical blocks and requires BSC client >=[v1.5.5](https://github.com/bnb-chain/bsc/releases/tag/v1.5.5).
+> The Pruned Snapshot is intended for internal/private nodes that do not need older block history. Use the BSC client version required in the tables below, and see [Starting from a pruned snapshot](#starting-from-a-pruned-snapshot) for runtime history retention settings.
 
 ### mainnet(monthly update)
 
 | Snapshot Type   | Snapshot File                                                                               | Total Size | Remark        |
 |-----------------|---------------------------------------------------------------------------------------------|------------|---------------|
-| Full Snapshot   | [mainnet-geth-pbss-20260805](dist/mainnet-geth-pbss-20260805.csv)                           | **~6.6TB** | BSC >= v1.7.2 |
-| Pruned Snapshot | [mainnet-geth-pbss-20260805-pruneancient](dist/mainnet-geth-pbss-20260805-pruneancient.csv) | **~1.7TB** | BSC >= v1.7.2 |
+| Full Snapshot   | [mainnet-geth-pbss-20261117](dist/mainnet-geth-pbss-20261117.csv)                           | **~7.8TB** | BSC >= v1.7.2 |
+| Pruned Snapshot | [mainnet-geth-pbss-20261117-pruneancient](dist/mainnet-geth-pbss-20261117-pruneancient.csv) | **~2.0TB** | BSC >= v1.7.2 |
 
 ### testnet(update every 4 months)
 
 | Snapshot Type   | Snapshot File                                                                               | Total Size | Remark        |
 |-----------------|---------------------------------------------------------------------------------------------|------------|---------------|
-| Full Snapshot   | [testnet-geth-pbss-20260407](dist/testnet-geth-pbss-20260407.csv)                           | **~440GB** | BSC >= v1.7.2 |
-| Pruned Snapshot | [testnet-geth-pbss-20260407-pruneancient](dist/testnet-geth-pbss-20260407-pruneancient.csv) | **~180GB** | BSC >= v1.7.2 |
+| Full Snapshot   | [testnet-geth-pbss-20260917](dist/testnet-geth-pbss-20260917.csv)                           | **~520GB** | BSC >= v1.7.2 |
+| Pruned Snapshot | [testnet-geth-pbss-20260917-pruneancient](dist/testnet-geth-pbss-20260917-pruneancient.csv) | **~180GB** | BSC >= v1.7.2 |
 
 ### Download
 
@@ -44,11 +44,11 @@ wget https://raw.githubusercontent.com/bnb-chain/bsc-snapshots/main/dist/fetch-s
 **Quick start (download, verify, extract, auto-delete in one step):**
 
 ```bash
-# full snapshot (~6.6TB, needs at least 8TB free, or 7TB with --auto-delete)
-bash fetch-snapshot.sh -d -e --auto-delete -D /data/snapshot -E /data/bsc mainnet-geth-pbss-20260805
+# full snapshot (~7.8TB compressed; allow extra disk space for extraction)
+bash fetch-snapshot.sh -d -e --auto-delete -D /data/snapshot -E /data/bsc mainnet-geth-pbss-20261117
 
-# pruned snapshot (~1.7TB, needs at least 2TB free with --auto-delete)
-bash fetch-snapshot.sh -d -e -p --auto-delete -D /data/snapshot -E /data/bsc mainnet-geth-pbss-20260805
+# pruned snapshot (~2.0TB compressed; allow extra disk space for extraction)
+bash fetch-snapshot.sh -d -e -p --auto-delete -D /data/snapshot -E /data/bsc mainnet-geth-pbss-20261117
 ```
 
 After extraction, files will be at `/data/bsc/geth/chaindata/...`, start geth with `--datadir /data/bsc`.
@@ -57,19 +57,35 @@ After extraction, files will be at `/data/bsc/geth/chaindata/...`, start geth wi
 
 ```bash
 # step 1: download & checksum
-bash fetch-snapshot.sh -d -D /data/snapshot mainnet-geth-pbss-20260805
+bash fetch-snapshot.sh -d -D /data/snapshot mainnet-geth-pbss-20261117
 
 # step 2: extract to datadir
-bash fetch-snapshot.sh -e -D /data/snapshot -E /data/bsc mainnet-geth-pbss-20260805
+bash fetch-snapshot.sh -e -D /data/snapshot -E /data/bsc mainnet-geth-pbss-20261117
 ```
 
 Run `bash fetch-snapshot.sh --help` for all options.
 
 > Please keep `fetch-snapshot.sh` the latest version.
 
+### Starting from a pruned snapshot
+
+To keep pruning block history and transaction/log indexes, add these flags to your existing geth startup command:
+
+```bash
+--syncmode=full \
+--history.transactions=600000 \
+--history.blocks=600000 \
+--history.logs=600000 \
+--tries-verify-mode=local
+```
+
+The old `--pruneancient` flag is deprecated and is not required to use this snapshot.
+
 ### Previous snapshot
 
 - **mainnet**:
+  - [mainnet-geth-pbss-20261009](dist/mainnet-geth-pbss-20261009.csv), [mainnet-geth-pbss-20261009-pruneancient](dist/mainnet-geth-pbss-20261009-pruneancient.csv)
+  - [mainnet-geth-pbss-20260805](dist/mainnet-geth-pbss-20260805.csv), [mainnet-geth-pbss-20260805-pruneancient](dist/mainnet-geth-pbss-20260805-pruneancient.csv)
   - [mainnet-geth-pbss-20260525](dist/mainnet-geth-pbss-20260525.csv), [mainnet-geth-pbss-20260525-pruneancient](dist/mainnet-geth-pbss-20260525-pruneancient.csv)
   - [mainnet-geth-pbss-20260408](dist/mainnet-geth-pbss-20260408.csv), [mainnet-geth-pbss-20260408-pruneancient](dist/mainnet-geth-pbss-20260408-pruneancient.csv)
   - [mainnet-geth-pbss-20260306](dist/mainnet-geth-pbss-20260306.csv), [mainnet-geth-pbss-20260306-pruneancient](dist/mainnet-geth-pbss-20260306-pruneancient.csv)
@@ -87,6 +103,7 @@ Run `bash fetch-snapshot.sh --help` for all options.
   - [mainnet-geth-pbss-20250404](dist/mainnet-geth-pbss-20250404.csv), [mainnet-geth-pbss-20250404-pruneancient](dist/mainnet-geth-pbss-20250404-pruneancient.csv)
   - [mainnet-geth-pbss-20250310](dist/mainnet-geth-pbss-20250310.csv), [mainnet-geth-pbss-20250310-pruneancient](dist/mainnet-geth-pbss-20250310-pruneancient.csv)
 - **testnet**:
+  - [testnet-geth-pbss-20260407](dist/testnet-geth-pbss-20260407.csv), [testnet-geth-pbss-20260407-pruneancient](dist/testnet-geth-pbss-20260407-pruneancient.csv)
   - [testnet-geth-pbss-20251013](dist/testnet-geth-pbss-20251013.csv), [testnet-geth-pbss-20251013-pruneancient](dist/testnet-geth-pbss-20251013-pruneancient.csv)
   - [testnet-geth-pbss-20250610](dist/testnet-geth-pbss-20250610.csv), [testnet-geth-pbss-20250610-pruneancient](dist/testnet-geth-pbss-20250610-pruneancient.csv)
   - [testnet-geth-pbss-20250407](dist/testnet-geth-pbss-20250407.csv), [testnet-geth-pbss-20250407-pruneancient](dist/testnet-geth-pbss-20250407-pruneancient.csv)
@@ -96,25 +113,37 @@ Run `bash fetch-snapshot.sh --help` for all options.
 Usage: [https://github.com/BNB48Club/bsc-snapshots](https://github.com/BNB48Club/bsc-snapshots)
 > Special thanks to [BNB48Club](https://x.com/48Club_Official) on contributing another dump of snapshot.
 
-## Source-3: Erigon Mainnet Archive Node(~5TB)
-Usage: [usage/erigon3_archivenode_usage.md](./usage/erigon3_archivenode_usage.md), Erigon 3 release: [v1.3.10](https://github.com/node-real/bsc-erigon/releases/tag/v1.3.10)
-
-> Endpoints: [erigon_51600000](dist/erigon_51600000.csv)
-
-## Source-4: Reth BSC Snapshots
+## Source-3: Reth BSC Snapshots
 
 Usage: [reth-bsc snapshot usage](./usage/reth-bsc-snapshot.md)
 
 ### Snapshots (Monthly Update)
-** Archive MDBX currently has block height at around 20260403. An updated snapshot will be released once we have the synced version <br>
-** Archive rocksDb is small as `TransactionHashNumbers`, `AccountsHistory`, `StoragesHistory` are currently empty. They will be rebuilt during stage sync
 
 | Type | Network | File | Size | Special Parameters |
 | ---- | ------- | ---- | ---- | ------------------ |
-| Archive MDBX | BSC-MainNet | [20260729_mainnet_reth_mdbx_static_files_archive_node_v2.tar.zst](https://pub-c5400abe5bed4adbaf8cd47467747e74.r2.dev/20260729_mainnet_reth_mdbx_static_files_archive_node_v2.tar.zst) <br> [20260729_mainnet_reth_mdbx_db_archive_node_v2.tar.zst](https://pub-c5400abe5bed4adbaf8cd47467747e74.r2.dev/20260729_mainnet_reth_mdbx_db_archive_node_v2.tar.zst) <br> [20260729_mainnet_reth_mdbx_rocksdb_archive_node_v2](https://pub-c5400abe5bed4adbaf8cd47467747e74.r2.dev/20260729_mainnet_reth_mdbx_rocksdb_archive_node_v2.tar.zst) | 4.53 TiB <br> 269 GB <br> 97kB**| `--db.max-size=12TB` <br> `--db.page-size=8KB` |
-| Archive MDBX | BSC-TestNet | [20260804_testnet_reth_mdbx_archive_node_v2.tar.zst](https://pub-c5400abe5bed4adbaf8cd47467747e74.r2.dev/20260804_testnet_reth_mdbx_archive_node_v2.tar.zst) | 428.54 GiB | - |
-| Full MDBX | BSC-TestNet | [20260802_testnet_reth_mdbx_full_node_v2.tar.zst](https://pub-c5400abe5bed4adbaf8cd47467747e74.r2.dev/20260802_testnet_reth_mdbx_full_node_v2.tar.zst) | 278.98 GiB | - |
-| Full MDBX | BSC-MainNet | [20260802_mainnet_reth_mdbx_full_node_v2.tar.zst ](https://pub-c5400abe5bed4adbaf8cd47467747e74.r2.dev/20260802_mainnet_reth_mdbx_full_node_v2.tar.zst) | 3.15 TiB | - |
+| Archive MDBX | BSC-MainNet | [8 files - see below](#bsc-mainnet-archive-files) | 8113.54 GB | `--db.max-size=12TB` <br> `--db.page-size=8KB` |
+| Archive MDBX | BSC-TestNet | [20261202_testnet_reth_mdbx_archive_node_v2.tar.zst](https://pub-c5400abe5bed4adbaf8cd47467747e74.r2.dev/20261202_testnet_reth_mdbx_archive_node_v2.tar.zst) | 502.63 GB | - |
+| Full MDBX | BSC-TestNet | [20261202_testnet_reth_mdbx_full_node_v2.tar.zst](https://pub-c5400abe5bed4adbaf8cd47467747e74.r2.dev/20261202_testnet_reth_mdbx_full_node_v2.tar.zst) | 309.92 GB | - |
+| Full MDBX | BSC-MainNet | [20261202_mainnet_reth_mdbx_full_node_v2.tar.zst](https://pub-c5400abe5bed4adbaf8cd47467747e74.r2.dev/20261202_mainnet_reth_mdbx_full_node_v2.tar.zst) | 3724.88 GB | - |
+| FastNode MDBX | BSC-MainNet | [20261204_mainnet_reth_mdbx_fast_node_v2.tar.zst](https://pub-c5400abe5bed4adbaf8cd47467747e74.r2.dev/20261204_mainnet_reth_mdbx_fast_node_v2.tar.zst) | 594.87 GB | `--minimal(required)` <br> `--engine.skip-state-root-validation(required)` |
+
+**NOTICE**: FastNode snapshots (`minimal mode`) retain the current state required for transaction execution and recent block headers, while pruning older block history and blob sidecars to reduce snapshot size. State-root validation is skipped. Suitable for workloads that do not require full historical data or state proofs. If you use `--minimal` flag, you should remove `--full` flag.
+
+#### BSC-MainNet Archive Files
+
+All 8 files are required. The six `static_files` segments extract into the same `static_files` directory.
+
+| Content | File | Size |
+| ------- | ---- | ---- |
+| static_files / headers | [20261202_mainnet_reth_mdbx_static_files_headers_archive_node_v2.tar.zst](https://pub-c5400abe5bed4adbaf8cd47467747e74.r2.dev/20261202_mainnet_reth_mdbx_static_files_headers_archive_node_v2.tar.zst) | 70.87 GB |
+| static_files / transactions | [20261202_mainnet_reth_mdbx_static_files_transactions_archive_node_v2.tar.zst](https://pub-c5400abe5bed4adbaf8cd47467747e74.r2.dev/20261202_mainnet_reth_mdbx_static_files_transactions_archive_node_v2.tar.zst) | 2459.85 GB |
+| static_files / transaction-senders | [20261202_mainnet_reth_mdbx_static_files_transaction-senders_archive_node_v2.tar.zst](https://pub-c5400abe5bed4adbaf8cd47467747e74.r2.dev/20261202_mainnet_reth_mdbx_static_files_transaction-senders_archive_node_v2.tar.zst) | 135.81 GB |
+| static_files / receipts | [20261202_mainnet_reth_mdbx_static_files_receipts_archive_node_v2.tar.zst](https://pub-c5400abe5bed4adbaf8cd47467747e74.r2.dev/20261202_mainnet_reth_mdbx_static_files_receipts_archive_node_v2.tar.zst) | 1675.75 GB |
+| static_files / account-change-sets | [20261202_mainnet_reth_mdbx_static_files_account-change-sets_archive_node_v2.tar.zst](https://pub-c5400abe5bed4adbaf8cd47467747e74.r2.dev/20261202_mainnet_reth_mdbx_static_files_account-change-sets_archive_node_v2.tar.zst) | 344.52 GB |
+| static_files / storage-change-sets | [20261202_mainnet_reth_mdbx_static_files_storage-change-sets_archive_node_v2.tar.zst](https://pub-c5400abe5bed4adbaf8cd47467747e74.r2.dev/20261202_mainnet_reth_mdbx_static_files_storage-change-sets_archive_node_v2.tar.zst) | 1834.13 GB |
+| db | [20261202_mainnet_reth_mdbx_db_archive_node_v2.tar.zst](https://pub-c5400abe5bed4adbaf8cd47467747e74.r2.dev/20261202_mainnet_reth_mdbx_db_archive_node_v2.tar.zst) | 585.32 GB |
+| rocksdb | [20261202_mainnet_reth_mdbx_rocksdb_archive_node_v2.tar.zst](https://pub-c5400abe5bed4adbaf8cd47467747e74.r2.dev/20261202_mainnet_reth_mdbx_rocksdb_archive_node_v2.tar.zst) | 1007.29 GB |
+| **Total** | | **8113.54 GB** |
 
 ## FAQ
 
