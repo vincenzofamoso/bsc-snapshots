@@ -138,8 +138,7 @@ if [[ "$DOWNLOAD" = true ]]; then
         # check if the file has been downloaded
         if [[ -f "$download_path" ]] && [[ ! -f "$download_path.aria2" ]]; then
             if [[ "$CHECKSUM" = true ]]; then
-              echo "$md5 $download_path" | md5sum -c --quiet
-              if [[ $? -eq 0 ]]; then
+              if echo "$md5 $download_path" | md5sum -c --quiet; then
                   echo "Skipping $filename - already downloaded and verified"
                   downloaded=true
               else
@@ -158,8 +157,7 @@ if [[ "$DOWNLOAD" = true ]]; then
 
           if [[ $? -eq 0 ]]; then
               if [[ "$CHECKSUM" = true ]]; then
-                echo "$md5 $download_path" | md5sum -c --quiet
-                if [[ $? -eq 0 ]]; then
+                if echo "$md5 $download_path" | md5sum -c --quiet; then
                     echo "Download and verification complete: $filename"
                 else
                     echo "Download complete, but MD5 verification failed: $filename"
@@ -204,8 +202,7 @@ if [[ "$EXTRACT" = true && "$AUTO_DELETE" = false ]]; then
         fi
 
         if [[ "$CHECKSUM" = true && "$DOWNLOAD" = false ]]; then
-          echo "$md5 $download_path" | md5sum -c --quiet
-          if [[ $? -eq 0 ]]; then
+          if echo "$md5 $download_path" | md5sum -c --quiet; then
             echo "$filename - already downloaded and verified"
           else
             echo "Download complete, but MD5 verification failed: $filename"
